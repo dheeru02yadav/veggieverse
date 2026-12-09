@@ -1,0 +1,18 @@
+// close-up review shots of one character: front face, hands (wave), talk, 3/4 orbit
+import { chromium } from 'playwright'
+const [id = 'tomato', outDir = '.'] = process.argv.slice(2)
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const p = await b.newPage({ viewport: { width: 1000, height: 800 } })
+const errs = []; p.on('pageerror', (e) => errs.push(e.message))
+await p.goto(`http://localhost:5182/?v=${id}`); await p.waitForTimeout(3500)
+await p.screenshot({ path: `${outDir}/${id}-front.png` })
+await p.getByRole('button', { name: 'happy', exact: true }).click(); await p.waitForTimeout(600)
+await p.screenshot({ path: `${outDir}/${id}-happy.png` })
+await p.getByRole('button', { name: 'wave', exact: true }).click(); await p.waitForTimeout(900)
+await p.screenshot({ path: `${outDir}/${id}-wave.png` })
+await p.getByRole('button', { name: 'flex', exact: true }).click(); await p.waitForTimeout(900)
+await p.screenshot({ path: `${outDir}/${id}-flex.png` })
+await p.mouse.move(500, 400); await p.mouse.down(); await p.mouse.move(320, 380, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(700)
+await p.screenshot({ path: `${outDir}/${id}-34.png` })
+console.log(errs.length ? errs.join('\n') : 'no errors')
+await b.close()
